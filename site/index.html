@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía de Skills en OpenCode</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; line-height: 1.6; color: #e0e0e0; background: #0d1117; }
+        .container { max-width: 900px; margin: 0 auto; padding: 2rem; }
+        header { text-align: center; padding: 3rem 0; border-bottom: 1px solid #30363d; }
+        h1 { font-size: 2.5rem; color: #58a6ff; margin-bottom: 0.5rem; }
+        h2 { color: #58a6ff; margin: 2rem 0 1rem; font-size: 1.5rem; }
+        h3 { color: #79c0ff; margin: 1.5rem 0 0.5rem; }
+        p { margin-bottom: 1rem; color: #c9d1d9; }
+        code { background: #161b22; padding: 2px 6px; border-radius: 4px; font-family: 'Fira Code', monospace; color: #ff7b72; }
+        pre { background: #161b22; padding: 1rem; border-radius: 8px; overflow-x: auto; margin: 1rem 0; border: 1px solid #30363d; }
+        pre code { padding: 0; background: none; color: #c9d1d9; }
+        .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 1.5rem; margin: 1rem 0; }
+        .badge { display: inline-block; background: #238636; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; margin-right: 0.5rem; }
+        table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+        th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #30363d; }
+        th { color: #58a6ff; }
+        ul { margin: 0.5rem 0 1rem 1.5rem; }
+        li { margin-bottom: 0.3rem; }
+        .arrow { color: #58a6ff; }
+        footer { text-align: center; padding: 2rem 0; margin-top: 3rem; border-top: 1px solid #30363d; color: #8b949e; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Skills en OpenCode</h1>
+            <p>Guia rapida para crear y usar skills personalizados</p>
+        </header>
+
+        <section>
+            <h2>Que son los Skills?</h2>
+            <p>Los skills son modulos de instrucciones especializadas que le dan a OpenCode conocimiento contextual sobre tareas especificas. Se cargan automaticamente cuando el modelo detecta que son relevantes.</p>
+        </section>
+
+        <section>
+            <h2>Donde se guardan</h2>
+            <table>
+                <tr><th>Alcance</th><th>Ruta</th></tr>
+                <tr><td>Proyecto</td><td><code>.opencode/skills/&lt;nombre&gt;/SKILL.md</code></td></tr>
+                <tr><td>Global</td><td><code>~/.config/opencode/skill(s)/&lt;nombre&gt;/SKILL.md</code></td></tr>
+                <tr><td>Externo (auto-cargado)</td><td><code>~/.claude/skills/&lt;nombre&gt;/SKILL.md</code></td></tr>
+            </table>
+        </section>
+
+        <section>
+            <h2>Estructura de un Skill</h2>
+            <p>Cada skill es una carpeta con un archivo <code>SKILL.md</code>:</p>
+<pre><code>.opencode/skills/mi-skill/
+  └── SKILL.md</code></pre>
+
+            <h3>Frontmatter (obligatorio)</h3>
+<pre><code>---
+name: mi-skill
+description: "Usar cuando el usuario pida crear componentes React. Use ONLY when..."
+---</code></pre>
+
+            <div class="card">
+                <h3>Campos del frontmatter</h3>
+                <ul>
+                    <li><code>name</code> <span class="badge">requerido</span> - Nombre lowercase con guiones (max 64 chars)</li>
+                    <li><code>description</code> <span class="badge">requerido</span> - Que hace y cuando usarlo. Incluye keywords clave</li>
+                    <li><code>license</code> - Licencia opcional</li>
+                    <li><code>metadata</code> - Mapa de strings clave-valor</li>
+                </ul>
+            </div>
+        </section>
+
+        <section>
+            <h2>Ejemplo Completo</h2>
+<pre><code>---
+name: react-components
+description: "Use when creating or editing React components. Use ONLY for .tsx files in src/components/."
+---
+
+# Crear Componentes React
+
+## Convenciones
+- Usar functional components con TypeScript
+- Archivos en `src/components/`
+- Export default al final
+
+## Ejemplo
+```tsx
+interface Props {
+  title: string;
+}
+
+export function MiComponente({ title }: Props) {
+  return &lt;div&gt;{title}&lt;/div&gt;;
+}
+```</code></pre>
+        </section>
+
+        <section>
+            <h2>Configuracion en opencode.json</h2>
+            <p>Para cargar skills desde rutas no estandar:</p>
+<pre><code>{
+  "skills": {
+    "paths": [".opencode/skills", "/ruta/extra/skills"],
+    "urls": ["https://ejemplo.com/.well-known/skills/"]
+  }
+}</code></pre>
+        </section>
+
+        <section>
+            <h2>Buenas Practicas</h2>
+            <div class="card">
+                <ul>
+                    <li><span class="arrow">→</span> Usa <code>Use ONLY when...</code> en la descripcion para limitar activacion</li>
+                    <li><span class="arrow">→</span> Front-load keywords que el usuario probablemente use</li>
+                    <li><span class="arrow">→</span> Incluye ejemplos de codigo en el body del skill</li>
+                    <li><span class="arrow">→</span> Referencia archivos especificos del proyecto</li>
+                    <li><span class="arrow">→</span> Reinicia OpenCode despues de cambiar un skill</li>
+                </ul>
+            </div>
+        </section>
+
+        <section>
+            <h2>Skills Built-in</h2>
+            <p>OpenCode incluye un skill predefinido:</p>
+            <div class="card">
+                <h3><code>customize-opencode</code></h3>
+                <p>Se activa cuando editas la configuracion de OpenCode (opencode.json, archivos en .opencode/, etc). Cubre el esquema completo de configuracion.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>Desactivar Skills Externos</h2>
+<pre><code>// En opencode.json
+{
+  "experimental": {
+    "disable_external_skills": true
+  }
+}
+
+// O con variable de entorno
+OPENCODE_DISABLE_EXTERNAL_SKILLS=1</code></pre>
+        </section>
+
+        <footer>
+            <p>Documentacion de OpenCode | <a href="https://opencode.ai" style="color: #58a6ff;">opencode.ai</a></p>
+        </footer>
+    </div>
+</body>
+</html>
